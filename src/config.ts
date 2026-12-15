@@ -46,6 +46,7 @@ export interface OpenListRootFolder {
 export type RootFolder = LocalRootFolder | OpenListRootFolder;
 
 interface Config {
+  oidc?: Record<string, unknown>; // OIDC sign-in, see src/auth/oidc.ts
   version: string;
   production: boolean;
   dbBusyTimeout: number;

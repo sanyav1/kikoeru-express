@@ -16,6 +16,7 @@ import scan from './scan';
 import browse from './browse';
 import caniuse from './caniuse';
 import workFiles from './workFiles';
+import oidc, { localLoginGuard } from './oidc';
 
 // Health check endpoint
 router.get('/health', (req: express.Request, res: express.Response) => {
@@ -28,6 +29,8 @@ router.get('/me', (req: express.Request, res: express.Response) => {
   res.redirect('/api/auth/me');
 });
 
+router.post('/auth/me', localLoginGuard);
+router.use('/auth/oidc', oidc);
 router.use('/auth', auth);
 router.use('/credentials', credentials);
 router.use('/version', version);

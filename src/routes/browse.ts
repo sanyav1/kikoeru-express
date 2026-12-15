@@ -5,6 +5,7 @@ import os from 'os';
 import { config, CREDENTIAL_PLACEHOLDER } from '../config';
 import { OpenListProvider } from '../filesystem/backend/openlistProvider';
 import { normalizePathErrorCode } from '../filesystem/backend/fsPathErrors';
+import { isAdminUser } from '../auth/utils';
 
 const router = express.Router();
 
@@ -22,7 +23,7 @@ const MAX_ENTRIES = 2000;
 
 /** 仅 admin 可访问（与 /api/config/admin 同一套判断） */
 function isAdmin(req: express.Request & { user?: { name: string, group: string } }): boolean {
-  return !config.auth || req.user.name === 'admin';
+  return !config.auth || isAdminUser(req.user);
 }
 
 function denyNonAdmin(req: express.Request & { user?: { name: string, group: string } }, res: express.Response): boolean {

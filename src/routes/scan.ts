@@ -5,6 +5,7 @@ import { cancelBulkWorkScan, enqueueAllWorksForScan, getWorkScanQueueStatus } fr
 import { parseScanScopePayload } from '../filesystem/scanScope';
 import type { ScanScopePayload } from '../filesystem/scanScope';
 import { knex } from '../database/db';
+import { isAdminUser } from '../auth/utils';
 
 /**
  * 作品文件扫描队列的状态查询与控制（管理后台展示用）。
@@ -17,7 +18,7 @@ import { knex } from '../database/db';
 
 /** 仅 admin 可访问（与 /api/config/admin 同一套判断） */
 function isAdmin(req: express.Request & { user?: { name: string, group: string } }): boolean {
-  return !config.auth || req.user.name === 'admin';
+  return !config.auth || isAdminUser(req.user);
 }
 
 // GET 扫描队列状态
