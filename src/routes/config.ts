@@ -5,12 +5,14 @@ import { config, setNewConfigValue, getSharedConfig, CREDENTIAL_PLACEHOLDER } fr
 import { resolveTagName } from '../scraper/dlsite-tag-map';
 import { knex } from '../database/db';
 import { initProviders } from '../filesystem/backend/registry';
+import { isAdminUser } from '../auth/utils';
 
 const filterConfig = (_config: unknown, option = 'read') => {
   const currentConfig = config;
   const configClone = _.cloneDeep(_config) as Record<string, unknown>;
   delete configClone.md5secret;
   delete configClone.jwtsecret;
+  delete configClone.oidc; // OIDC settings (incl. client secret) are managed in config.json only
 
   // 媒体库凭据脱敏（读取时）
   const cloneRootFolders = configClone.rootFolders as Array<Record<string, unknown>> | undefined;
@@ -50,7 +52,7 @@ async function renameTagsToLanguage(tagLanguage: string): Promise<number> {
 
 // 修改配置文件
 router.put('/admin', async (req: express.Request & { user?: { name: string, group: string } }, res: express.Response, next: express.NextFunction) => {
-  if (!config.auth || req.user.name === 'admin') {
+  if (!config.auth || isAdminUser(req.user)) {
     try {
       const newConfigValues = filterConfig(req.body.config, 'write') as Record<string, unknown>;
       const oldTagLanguage = config.tagLanguage;
@@ -80,7 +82,7 @@ router.put('/admin', async (req: express.Request & { user?: { name: string, grou
 // 强制按当前 config.tagLanguage 刷新 t_tag 表中的标签名
 // 用于修复历史数据中标签名异常的情况
 router.post('/admin/refresh-tags', async (req: express.Request & { user?: { name: string, group: string } }, res: express.Response, next: express.NextFunction) => {
-  if (!config.auth || req.user.name === 'admin') {
+  if (!config.auth || isAdminUser(req.user)) {
     try {
       const updated = await renameTagsToLanguage(config.tagLanguage);
       res.send({ message: `已根据 tagLanguage=${config.tagLanguage} 刷新 ${updated} 个标签名称.` });
@@ -94,7 +96,7 @@ router.post('/admin/refresh-tags', async (req: express.Request & { user?: { name
 
 // 获取配置文件
 router.get('/admin', (req: express.Request & { user?: { name: string, group: string } }, res: express.Response, next: express.NextFunction) => {
-  if (!config.auth || req.user.name === 'admin') {
+  if (!config.auth || isAdminUser(req.user)) {
     try {
       res.send({ config: filterConfig(config, 'read') });
     } catch(err) {

@@ -1,4 +1,5 @@
 import { config } from './config';
+import { isAdminUser } from './auth/utils';
 import path from 'path';
 import socketIO from 'socket.io';
 import jwtAuth from 'socketio-jwt-auth'; // 用于 JWT 验证的 socket.io 中间件
@@ -29,7 +30,7 @@ export function initSocket(server: Server) {
         group: payload.group
       };
 
-      if (user.name === 'admin') {
+      if (isAdminUser(user)) {
         done(null, user);
       } else {
         done(null, false, '只有 admin 账号能登录管理后台.');

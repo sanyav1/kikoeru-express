@@ -1,7 +1,7 @@
 import express from 'express';
 const router = express.Router();
 import { check, validationResult } from 'express-validator';
-import { md5 } from '../auth/utils';
+import { md5, isAdminUser } from '../auth/utils';
 import { config } from '../config';
 import { createUser, updateUserPassword, deleteUser, knex } from '../database/db';
 
@@ -34,7 +34,7 @@ router.post('/user', [
     group: req.body.group
   };
 
-  if (!config.auth || req.user.name === 'admin') {
+  if (!config.auth || isAdminUser(req.user)) {
     createUser({
       name: user.name,
       password: md5(user.password),
@@ -73,7 +73,7 @@ router.put('/user', [
   };
   const newPassword = md5(req.body.newPassword);
 
-  if (!config.auth || req.user.name === 'admin' || req.user.name === user.name) {
+  if (!config.auth || isAdminUser(req.user) || req.user.name === user.name) {
     updateUserPassword(user, newPassword)
       .then(() => res.send({ message: '密码修改成功.' }))
       .catch((err) => {
@@ -92,7 +92,7 @@ router.put('/user', [
 router.delete('/user', (req: express.Request & { user?: { name: string, group: string } }, res: express.Response, next: express.NextFunction) => {
   const users = req.body.users;
 
-  if (!config.auth || req.user.name === 'admin') {
+  if (!config.auth || isAdminUser(req.user)) {
     if (!users.find((user: { name: string }) => user.name === 'admin')) {
       deleteUser(users)
         .then(() => {
@@ -111,7 +111,7 @@ router.delete('/user', (req: express.Request & { user?: { name: string, group: s
 
 // 获取所有用户
 router.get('/users', (req: express.Request & { user?: { name: string, group: string } }, res: express.Response, next: express.NextFunction) => {
-  if (!config.auth || req.user.name === 'admin') {
+  if (!config.auth || isAdminUser(req.user)) {
     knex('t_user')
     .select('name', 'group')
     .then((users) => {

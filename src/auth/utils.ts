@@ -23,9 +23,14 @@ const signToken = (user: { name: string, group: string }): string => {
 
 const cmd5 = (str: string): string => md5(str + config.md5secret);
 
+// Administrator: the built-in admin account, or a user in the "administrator" group (e.g. via OIDC).
+const isAdminUser = (user?: { name?: string, group?: string }): boolean =>
+  Boolean(user) && (user.name === 'admin' || user.group === 'administrator');
+
 export {
   signToken,
   cmd5 as md5,
+  isAdminUser,
   issuer,
   audience
 };
