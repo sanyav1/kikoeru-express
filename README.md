@@ -1,121 +1,123 @@
 # Kikoeru
-一个同人音声专用的音乐流媒体服务器，详细的使用说明见[**用户文档**](https://github.com/umonaca/kikoeru-express/wiki/%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E)
+A music streaming server made for doujin voice works (ASMR). For detailed usage instructions see the [**user documentation**](https://github.com/umonaca/kikoeru-express/wiki/%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E) (in Chinese).
+
+> **About this fork.** This is the `mod` branch of [sanyav1/kikoeru-express](https://github.com/sanyav1/kikoeru-express), a fork of [Number178/kikoeru-express](https://github.com/Number178/kikoeru-express) that adds an English/Korean UI (with [kikoeru-quasar](https://github.com/sanyav1/kikoeru-quasar)) and OpenID Connect sign-in. `alpha` mirrors upstream; releases are tagged `<upstream-tag>-modN` and built as a Docker image by [kikoeru-docker](https://github.com/sanyav1/kikoeru-docker), which also documents the changes and their configuration. The rest of this README is the upstream README, translated into English.
 
 [![unstable build status](https://github.com/umonaca/kikoeru-express/actions/workflows/build-artifacts.yml/badge.svg)](https://github.com/umonaca/kikoeru-express/actions)
 
-### 功能介绍
-- 从 DLSite 爬取音声元数据
-- 对音声标记进度、打星、写评语
-- 通过标签或关键字快速检索想要找到的音声
-- 根据音声元数据对检索结果进行排序
-- 可以选择通过 JWT 验证用户或关闭用户认证功能
-- 支持在 Web 端修改配置文件和扫描音声库
-- 支持为音声库添加多个根文件夹
+### Features
+- Scrapes voice work metadata from DLSite
+- Mark progress, rate and review voice works
+- Quickly find voice works by tag or keyword
+- Sort search results by voice work metadata
+- Authenticate users with JWT, or turn user authentication off
+- Edit the configuration and scan the library from the web interface
+- Multiple root folders per library
 
-### 源码安装部署
-将kikoeru-quasar项目生成的SPA或PWA文件夹全部文件置于`dist`文件夹下，确保`dist/index.html`存在，然后：
+### Installing from source
+Put all files of the SPA or PWA folder built by the kikoeru-quasar project into the `dist` folder, make sure `dist/index.html` exists, then:
 ```bash
-# 安装依赖
+# Install dependencies
 npm install
 
-# 启动服务器
+# Start the server
 npm start
 
 # Express listening on http://[::]:8888
 ```
-关于选择PWA还是SPA：  
-区别仅仅在于有无Service Worker，由于Service Worker只能在本地和HTTPS上运行，因此如果远程以HTTP方式打开，PWA和SPA二者没有任何区别。也就是说，如果Kikoeru的主要用途是在移动设备上局域网播放，并且您没有配置HTTPS证书，那么实际上打开的都是SPA。  
-PWA的优点：基本页面零延迟，可以像手机APP一样通过浏览器“添加到桌面”的方式安装成App。作者自己使用的前端版本。  
-缺点：更新新版本时需要至少多刷新一次。  
+PWA or SPA?  
+The only difference is the Service Worker. A Service Worker only runs on localhost and over HTTPS, so if you open the site remotely over HTTP, PWA and SPA behave exactly the same. In other words, if you mainly use Kikoeru for playback on mobile devices on your LAN and have no HTTPS certificate, you are effectively using the SPA either way.  
+Advantages of the PWA: basic pages load with no delay, and it can be installed like a phone app with the browser's "Add to Home Screen". It is the frontend version the author uses.  
+Disadvantage: after an update you need to refresh at least one extra time.  
 
-本项目还有打包好的 **Windows 系统下可用的 exe 可执行文件**与 **docker 镜像**版本，docker镜像及docker-compose的使用说明详见[**用户文档**](https://github.com/umonaca/kikoeru-express/wiki/%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E)  
-使用docker-compose只需调整`docker-compose.yml`内的挂载位置以符合您的存储路径即可。
+The project is also packaged as a **Windows exe** and as a **Docker image**. For the Docker image and docker-compose, see the [**user documentation**](https://github.com/umonaca/kikoeru-express/wiki/%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E) (in Chinese).  
+With docker-compose you only need to adjust the mount locations in `docker-compose.yml` to match your storage paths.
 
-### 技术栈
-- axios (网络请求)
-- express (构建后端服务)
-- sqlite3 (文件型数据库)
-- knexjs (操作数据库)
-- knex-migrate (数据库迁移)
-- cheerio (将 html 解析为 jQuery 对象)
-- jsonwebtoken (用户认证)
-- socket.io (用于将扫描音声库的结果实时传给客户端)
-- lrc-file-parser (解析播放LRC歌词文件)
-- jschardet (判断文本文件编码)
-- child_process (nodejs 子进程)
-- pkg (打包为可执行文件)
+### Tech stack
+- axios (HTTP requests)
+- express (backend server)
+- sqlite3 (file-based database)
+- knexjs (database access)
+- knex-migrate (database migrations)
+- cheerio (parses HTML into jQuery-like objects)
+- jsonwebtoken (user authentication)
+- socket.io (sends library scan results to the client in real time)
+- lrc-file-parser (parses LRC lyric files)
+- jschardet (detects text file encodings)
+- child_process (Node.js child processes)
+- pkg (packages into an executable)
 
 
-### 项目目录结构
+### Project layout
 ```
-├── routes/                  # 主要路由
-├── config/                  # 存放配置文件
-├── covers/                  # 存放音声封面
-├── database/                # 操作数据库相关代码
-├── dist/                    # 存放前端项目 kikoeru-quasar 构建的 PWA
-├── filesystem/              # 存放扫描相关代码
-├── package/                 # 存放 pkg 打包后的可执行文件
-├── package-macos/           # 存放 pkg 打包后的可执行文件
-├── scraper/                 # 存放爬虫相关代码
-├── sqlite/                  # 存放 sqlite 数据库文件
-├── static/                  # 存放静态资源
-├── .gitignore               # git 忽略路径
-├── .dockerignore            # Docker 忽略路径
-├── api.js                   # 为 express 实例添加路由与 jwt 验证中间件
-├── app.js                   # 项目入口文件
-├── socket.js                # 用于初始化socket.io
-├── config.js                # 用于生成与修改 config.json 配置文件，导出公共配置以及升级锁
-├── Dockerfile               # 用于构建 docker 镜像的文本文件
-├── docker-compose.yml       # 用于使用docker-compose一键构建环境
-├── package.json             # npm 脚本和依赖项
+├── routes/                  # main routes
+├── config/                  # configuration files
+├── covers/                  # voice work covers
+├── database/                # database code
+├── dist/                    # PWA built by the frontend project kikoeru-quasar
+├── filesystem/              # scanning code
+├── package/                 # executables packaged by pkg
+├── package-macos/           # executables packaged by pkg
+├── scraper/                 # scraper code
+├── sqlite/                  # sqlite database files
+├── static/                  # static assets
+├── .gitignore               # git ignore paths
+├── .dockerignore            # Docker ignore paths
+├── api.js                   # adds routes and JWT middleware to the express instance
+├── app.js                   # entry point
+├── socket.js                # initialises socket.io
+├── config.js                # creates and updates config.json; exports shared config and the upgrade lock
+├── Dockerfile               # builds the Docker image
+├── docker-compose.yml       # one-step environment with docker-compose
+├── package.json             # npm scripts and dependencies
 ├── eslintrc.json            # ESLint
-├── Changelog.md             # 最近的版本历史
+├── Changelog.md             # recent version history
 ```
 
 
 ### TODO
-- [x] 可拖动歌词控件
-- [x] 二级页面返回按钮
-- [x] 手动星标
-- [x] 评价过的作品优先
-- [x] 星标前端 CRUD
-- [x] 星标后端 CRUD
-- [x] 进度标记页面
-- [x] 用户评价
-- [x] 修复面条代码里的placeholders
-- [x] 升级sqlite等
-- [x] 刷新元数据
-- [x] 不清理作品
-- [x] 修复扫描阻塞
-- [ ] 使用ID标识文件夹
-- [x] 整理路由等
-- [ ] 单元测试、CI
-- [ ] Insersection Observer
-- [ ] 可编辑标签
-- [ ] 重新扫描
+- [x] Draggable lyrics widget
+- [x] Back button on sub-pages
+- [x] Manual star ratings
+- [x] Reviewed works first
+- [x] Star ratings: frontend CRUD
+- [x] Star ratings: backend CRUD
+- [x] Progress page
+- [x] User reviews
+- [x] Fix placeholders in the spaghetti code
+- [x] Upgrade sqlite etc.
+- [x] Refresh metadata
+- [x] Don't clean up works
+- [x] Fix scan blocking
+- [ ] Identify folders by ID
+- [x] Tidy up routes etc.
+- [ ] Unit tests, CI
+- [ ] Intersection Observer
+- [ ] Editable tags
+- [ ] Rescan
 - [ ] Dark Mode
-- [ ] 重构WorkCard和WorkDetail
-- [ ] 使用vuex重构收藏
-- [x] 检查启用foreign key是否会出错
-- [ ] 导入导出评价、进度
-- [ ] 重构config和schema，添加多用户支持（目前实际上仍然是单用户架构）
-- [ ] 重构鉴权逻辑, cookie, CSRF, 不向管理员传递md5 salt...
+- [ ] Refactor WorkCard and WorkDetail
+- [ ] Refactor favourites with vuex
+- [x] Check whether enabling foreign keys causes errors
+- [ ] Import/export reviews and progress
+- [ ] Refactor config and schema, add multi-user support (currently still a single-user design)
+- [ ] Refactor authentication: cookies, CSRF, don't send the md5 salt to admins...
 - [x] Knex error catch
-- [x] 写迁移脚本
-- [x] 重写创建数据库逻辑（与迁移脚本冲突了）
-- [ ] 播放列表功能（目前只有一个）
-- [ ] docker适当的权限与进程监控
-- [ ] 添加计划任务，定期更新音声的动态元数据
-- [ ] 手动添加音声
-- [x] 首次扫描bug
-- [x] 扫描设置
+- [x] Write migration scripts
+- [x] Rewrite database creation (it conflicted with the migration scripts)
+- [ ] Playlists (currently only one)
+- [ ] Proper permissions and process supervision in Docker
+- [ ] Scheduled task to refresh dynamic metadata of voice works
+- [ ] Add voice works manually
+- [x] First-scan bug
+- [x] Scan settings
 
-### 感谢
-本项目的大部分后端代码来自于开源项目 [kikoeru](https://github.com/nortonandrews/kikoeru)
+### Thanks
+Most of the backend code comes from the open-source project [kikoeru](https://github.com/nortonandrews/kikoeru)
 
-### 声明
-本项目作为开源软件，本身不包含任何版权内容或其它违反法律的内容。项目中的程序是为了个人用户管理自己所有的合法数据资料而设计的。  
-程序作者并不能防止内容提供商（如各类网站）或其它用户使用本程序提供侵权或其它非法内容。程序作者与使用本程序的各类内容提供商并无联系，不为其提供技术支持，也不为其不当使用承担法律责任。
+### Disclaimer
+As open-source software, this project contains no copyrighted or otherwise unlawful content. The program is designed for individual users to manage legal data that they own.  
+The author cannot prevent content providers (such as websites) or other users from using this program to provide infringing or otherwise illegal content. The author has no connection with any content provider using this program, provides them no technical support, and bears no legal responsibility for improper use.
 
-### 许可协议
+### License
 GNU General Public License v3.0
